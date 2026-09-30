@@ -130,6 +130,17 @@ def set_camera_status(shared_camera_status, channel_key, cam_ip, status):
         print(f"[CAMERA STATUS ERROR] {channel_key}: {e}")
 
 
+class WorkerStalledError(Exception):
+    """Raised internally when a camera worker detects its RtspStreamReader
+    is alive but has made no progress (no frames, no reconnect attempts)
+    for STALL_TIMEOUT_SECONDS. Causes the worker to exit deliberately so
+    _supervise_workers() respawns it via the normal dead-process path -
+    is_alive() alone can't see this because the process and its threads
+    are technically still running (e.g. wedged inside a blocking
+    cv2.VideoCapture() call that never returns)."""
+    pass
+
+
 def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
     def handle_sigterm(signum, frame):
         raise KeyboardInterrupt()
@@ -237,9 +248,51 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
     print(f"[{channel_key}] Detection & Tracking loop running.")
     last_status_ping = 0.0
 
+    STALL_TIMEOUT_SECONDS = 90.0
+    HEARTBEAT_WRITE_INTERVAL_SECONDS = 5.0
+    last_progress_time = time.time()
+    last_reconnect_count = 0
+    last_heartbeat_write = 0.0
+
     try:
         while not stop_event.is_set():
             raw_frame = reader.read()
+
+            # --- Stall detection -------------------------------------------------
+            # A worker whose background RtspStreamReader thread is wedged inside a
+            # blocking call (e.g. cv2.VideoCapture() hanging on a dead RTSP
+            # negotiation) keeps THIS outer loop alive and spinning - reader.read()
+            # is non-blocking - but neither new frames nor reconnect attempts ever
+            # advance. That's the exact case _supervise_workers() cannot see via
+            # is_alive() alone. If nothing has moved for STALL_TIMEOUT_SECONDS,
+            # exit deliberately so the supervisor's existing respawn-on-death path
+            # picks it up on the next tick.
+            metrics = reader.get_metrics()
+            made_progress = (raw_frame is not None) or (metrics["reconnects"] != last_reconnect_count)
+            if made_progress:
+                last_progress_time = time.time()
+                last_reconnect_count = metrics["reconnects"]
+            elif time.time() - last_progress_time > STALL_TIMEOUT_SECONDS:
+                print(f"[{channel_key}] STALL DETECTED: no frames and no reconnect "
+                      f"attempts in {STALL_TIMEOUT_SECONDS:.0f}s (reader likely wedged "
+                      f"in a blocking call). Exiting worker so the supervisor respawns it.",
+                      flush=True)
+                raise WorkerStalledError(channel_key)
+
+            # --- Heartbeat ---------------------------------------------------------
+            # Proves to the supervisor (a separate process) that this worker's main
+            # loop is still executing at all, even while waiting on frames.
+            # Independent safety net beyond the stall-detection above, which only
+            # covers a wedged reader specifically.
+            now_hb = time.time()
+            if now_hb - last_heartbeat_write >= HEARTBEAT_WRITE_INTERVAL_SECONDS:
+                try:
+                    entry = dict(shared_camera_status.get(channel_key, {}))
+                    entry["worker_heartbeat"] = now_hb
+                    shared_camera_status[channel_key] = entry
+                except Exception:
+                    pass
+                last_heartbeat_write = now_hb
 
             if raw_frame is None:
                 time.sleep(0.04)
@@ -308,6 +361,8 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
 
     except KeyboardInterrupt:
         print(f"[{channel_key}] Interrupted.")
+    except WorkerStalledError:
+        print(f"[{channel_key}] Exiting due to detected stall; supervisor will respawn.")
     finally:
         print(f"[{channel_key}] Cleaning up...")
         set_camera_status(shared_camera_status, channel_key, cam_ip, "offline")
@@ -420,7 +475,137 @@ def update_camera_status_for_machines(shared_camera_status, machine_to_channels,
             print(f"[CAMERA STATUS UPDATE ERROR] {machine_id}: {e}")
 
 
+# --- Hardening: single-instance lock + camera-worker supervision ----------
+_LOCK_FH = None
+_LAST_RESPAWN = {}
+_CLEAN_EXIT_REPORTED = set()
+
+
+def _acquire_single_instance_lock():
+    """Exit immediately if another main_live.py is already running.
+
+    Two pipelines sharing the same status files and API overwrite each
+    other's state (a stray manual copy ran beside the service for 5 days).
+    The lock is released automatically when the process and its children exit.
+    """
+    global _LOCK_FH
+    import fcntl as _fcntl
+    import os as _os
+
+    fh = open(_os.path.join(config.PROJECT_ROOT, "main_live.lock"), "a+")
+    try:
+        _fcntl.flock(fh, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.seek(0)
+        holder = fh.read().strip() or "unknown"
+        print(f"[LOCK] Another main_live.py is already running (pid {holder}). Exiting.", flush=True)
+        raise SystemExit(1)
+    fh.seek(0)
+    fh.truncate()
+    fh.write(str(_os.getpid()))
+    fh.flush()
+    _LOCK_FH = fh
+
+
+def _supervise_workers(processes, stop_event, shared_observations, shared_camera_status):
+    """Respawn camera workers that crashed or were killed (non-zero exit code),
+    AND workers that are alive but hung.
+
+    Called once per resolver tick. Before this, a dead worker stayed dead and
+    its camera_log.json entry froze until the whole service was restarted.
+    A worker that exits with code 0 chose to stop (for example no ROI for its
+    channel) and is reported once, not respawned.
+
+    Two independent hang-detection layers now exist:
+      1. Each worker self-detects a wedged RtspStreamReader (no frames, no
+         reconnect attempts) and exits deliberately on its own - this
+         function then respawns it via the normal dead-process path below,
+         same as any other crash.
+      2. As a safety net for any OTHER kind of stall (e.g. hung inside
+         model.predict() or file I/O, not just the RTSP reader), this
+         function also checks each worker's `worker_heartbeat` timestamp in
+         shared_camera_status and force-terminates + respawns it if that
+         heartbeat has gone stale while the process still reports alive.
+    """
+    import re as _re
+    from datetime import datetime as _dt
+
+    if stop_event.is_set():
+        return
+
+    HEARTBEAT_STALE_SECONDS = 150.0  # > worker's own STALL_TIMEOUT_SECONDS (90s) + margin
+
+    try:
+        now = time.time()
+        for i, p in enumerate(processes):
+            url = config.RTSP_URLS[i]
+            m = _re.search(r"channel=(\d+)", url)
+            ch = f"channel_{m.group(1)}" if m else f"worker_{i}"
+
+            if p.is_alive():
+                # Layer 2: heartbeat-staleness check for a hung-but-alive worker.
+                hb = shared_camera_status.get(ch, {}).get("worker_heartbeat")
+                if hb is not None and (now - hb) > HEARTBEAT_STALE_SECONDS:
+                    if now - _LAST_RESPAWN.get(i, 0.0) < 30.0:
+                        continue
+                    print(f"[SUPERVISOR] Worker for {ch} heartbeat stale "
+                          f"({now - hb:.0f}s, threshold {HEARTBEAT_STALE_SECONDS:.0f}s) "
+                          f"while process still alive; forcing respawn.", flush=True)
+                    try:
+                        p.terminate()
+                        p.join(timeout=5)
+                    except Exception as e:
+                        print(f"[SUPERVISOR] error terminating hung worker for {ch}: {e}", flush=True)
+
+                    entry = dict(shared_camera_status.get(ch, {}))
+                    entry["channel"] = ch
+                    entry["status"] = "offline"
+                    entry["last_checked"] = _dt.now().astimezone().isoformat()
+                    entry.pop("worker_heartbeat", None)
+                    shared_camera_status[ch] = entry
+
+                    new_p = multiprocessing.Process(
+                        target=camera_pipeline,
+                        args=(url, stop_event, shared_observations, shared_camera_status),
+                        daemon=True,
+                    )
+                    new_p.start()
+                    processes[i] = new_p
+                    _LAST_RESPAWN[i] = now
+                continue
+
+            # Layer 1 (existing): dead-process respawn - now also the path a
+            # self-detected stall (WorkerStalledError, non-zero exit) lands on.
+            if p.exitcode == 0:
+                if i not in _CLEAN_EXIT_REPORTED:
+                    _CLEAN_EXIT_REPORTED.add(i)
+                    print(f"[SUPERVISOR] Worker for {ch} exited cleanly (code 0); not respawning.", flush=True)
+                continue
+            if now - _LAST_RESPAWN.get(i, 0.0) < 30.0:
+                continue
+
+            print(f"[SUPERVISOR] Worker for {ch} died (exit code {p.exitcode}); respawning.", flush=True)
+            entry = dict(shared_camera_status.get(ch, {}))
+            entry["channel"] = ch
+            entry["status"] = "offline"
+            entry["last_checked"] = _dt.now().astimezone().isoformat()
+            entry.pop("worker_heartbeat", None)
+            shared_camera_status[ch] = entry
+
+            new_p = multiprocessing.Process(
+                target=camera_pipeline,
+                args=(url, stop_event, shared_observations, shared_camera_status),
+                daemon=True,
+            )
+            new_p.start()
+            processes[i] = new_p
+            _LAST_RESPAWN[i] = now
+    except Exception as e:
+        print(f"[SUPERVISOR] error: {e}", flush=True)
+
+
 def main():
+    _acquire_single_instance_lock()
     manager = multiprocessing.Manager()
     shared_observations = manager.dict()
     shared_camera_status = manager.dict()
@@ -464,6 +649,7 @@ def main():
     try:
         while True:
             time.sleep(RESOLVER_TICK_SECONDS)
+            _supervise_workers(processes, stop_event, shared_observations, shared_camera_status)
 
             now = time.time()
             dt = now - last_tick_time
