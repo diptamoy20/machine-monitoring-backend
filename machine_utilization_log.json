@@ -1,0 +1,76 @@
+{
+  "last_updated": "2026-12-01T14:48:06",
+  "tracking_period": "24_hours",
+  "check_interval_seconds": 60,
+  "pixels_per_meter": 50.0,
+  "min_displacement_meters": 1.0,
+  "summary": {
+    "total_machines": 2,
+    "active_machines": 0,
+    "inactive_machines": 2
+  },
+  "machines": {
+    "Machine_2": {
+      "current_status": "inactive_machine",
+      "last_checked": "2026-12-01T14:48:06",
+      "max_displacement_1m_meters": 0.07,
+      "last_direction": "STATIONARY",
+      "utilization_24h": {
+        "active_seconds": 1774.6,
+        "inactive_seconds": 739.2,
+        "active_formatted": "00h 29m 34s",
+        "inactive_formatted": "00h 12m 19s",
+        "utilization_percentage": 70.6,
+        "active_event_count": 3,
+        "inactive_event_count": 3
+      },
+      "recent_events": [
+        {
+          "timestamp": "2026-12-01T14:06:13",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-01T14:15:46",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-01T14:23:04",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-01T14:24:04",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-01T14:25:04",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-01T14:44:06",
+          "status": "inactive_machine"
+        }
+      ]
+    },
+    "Machine_3": {
+      "current_status": "inactive_machine",
+      "last_checked": "2026-12-01T14:48:06",
+      "max_displacement_1m_meters": 0.07,
+      "last_direction": "STATIONARY",
+      "utilization_24h": {
+        "active_seconds": 0.0,
+        "inactive_seconds": 2513.8,
+        "active_formatted": "00h 00m 00s",
+        "inactive_formatted": "00h 41m 53s",
+        "utilization_percentage": 0.0,
+        "active_event_count": 0,
+        "inactive_event_count": 1
+      },
+      "recent_events": [
+        {
+          "timestamp": "2026-12-01T14:06:13",
+          "status": "inactive_machine"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "diff_threshold": 25,
+  "total_machines": 1,
+  "machines": {
+    "Flate_Machine_1": {
+      "polygon_points": [
+        [
+          362,
+          577
+        ],
+        [
+          517,
+          536
+        ],
+        [
+          562,
+          669
+        ],
+        [
+          451,
+          702
+        ],
+        [
+          366,
+          585
+        ]
+      ],
+      "motion_threshold": 1000
+    }
+  },
+  "reference_resolution": {
+    "width": 722,
+    "height": 900
+  },
+  "motion_algorithm": {
+    "short_moving_threshold": 0.045,
+    "long_moving_threshold": 0.025,
+    "short_static_threshold": 0.015,
+    "long_static_threshold": 0.015,
+    "long_gap_frames": 4,
+    "gradient_threshold": 35.0,
+    "saturation_threshold": 55.0,
+    "local_contrast_threshold": 5.0
+  }
+}

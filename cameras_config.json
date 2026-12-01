@@ -1,0 +1,37 @@
+{
+  "system_info": {
+    "app_name": "Multi-Camera Factory Machine Monitoring System",
+    "version": "1.0.0",
+    "server_log_path": "server.log",
+    "heartbeat_interval_seconds": 30
+  },
+  "cameras": [
+    {
+      "camera_id": "camera1_channel_23",
+      "camera_name": "Camera 1 (Channel 23)",
+      "channel": 23,
+      "rtsp_url": "",
+      "polygon_config_file": "polygon_config_cam1.json",
+      "detector_type": "YOLO",
+      "machines": [
+        "Machine_1",
+        "Machine_2",
+        "Machine_3"
+      ],
+      "enabled": true
+    },
+    {
+      "camera_id": "camera2_channel_24",
+      "camera_name": "Camera 2 (Channel 24)",
+      "channel": 24,
+      "rtsp_url": "",
+      "polygon_config_file": "polygon_config_cam2.json",
+      "detector_type": "YOLO",
+      "machines": [
+        "Machine_4",
+        "Machine_5"
+      ],
+      "enabled": true
+    }
+  ]
+}

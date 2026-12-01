@@ -1,8 +1,224 @@
-=== 2026-09-10 ===
-MC-001_2026-09-10_UndetectedTime:0h 0m 11s
-MC-002_2026-09-10_UndetectedTime:0h 0m 12s
-MC-003_2026-09-10_UndetectedTime:0h 0m 12s
-MC-004_2026-09-10_UndetectedTime:0h 0m 13s
-MC-005_2026-09-10_UndetectedTime:0h 0m 10s
-MC-006_2026-09-10_UndetectedTime:0h 0m 23s
+=== 2026-09-11 ===
+MC-001_2026-09-11_UndetectedTime:0h 14m 8s
+MC-002_2026-09-11_UndetectedTime:0h 14m 17s
+MC-003_2026-09-11_UndetectedTime:0h 14m 5s
+MC-004_2026-09-11_UndetectedTime:0h 11m 18s
+MC-005_2026-09-11_UndetectedTime:0h 16m 38s
+MC-006_2026-09-11_UndetectedTime:0h 8m 59s
+
+=== 2026-09-15 ===
+MC-001_2026-09-15_UndetectedTime:0h 0m 19s
+MC-002_2026-09-15_UndetectedTime:0h 0m 20s
+MC-003_2026-09-15_UndetectedTime:0h 0m 16s
+MC-004_2026-09-15_UndetectedTime:0h 0m 43s
+MC-005_2026-09-15_UndetectedTime:0h 0m 36s
+MC-006_2026-09-15_UndetectedTime:0h 1m 21s
+
+=== 2026-09-16 ===
+MC-001_2026-09-16_UndetectedTime:0h 0m 33s
+MC-002_2026-09-16_UndetectedTime:0h 0m 46s
+MC-003_2026-09-16_UndetectedTime:0h 0m 49s
+MC-004_2026-09-16_UndetectedTime:0h 1m 39s
+MC-005_2026-09-16_UndetectedTime:0h 1m 30s
+MC-006_2026-09-16_UndetectedTime:0h 3m 20s
+
+=== 2026-09-17 ===
+MC-001_2026-09-17_UndetectedTime:5h 0m 2s
+MC-002_2026-09-17_UndetectedTime:4h 59m 51s
+MC-003_2026-09-17_UndetectedTime:4h 59m 39s
+MC-004_2026-09-17_UndetectedTime:4h 56m 56s
+MC-005_2026-09-17_UndetectedTime:4h 56m 55s
+MC-006_2026-09-17_UndetectedTime:4h 57m 42s
+
+=== 2026-09-18 ===
+MC-001_2026-09-18_UndetectedTime:0h 0m 0s
+MC-002_2026-09-18_UndetectedTime:0h 0m 0s
+MC-003_2026-09-18_UndetectedTime:0h 0m 0s
+MC-004_2026-09-18_UndetectedTime:0h 0m 0s
+MC-005_2026-09-18_UndetectedTime:0h 0m 0s
+MC-006_2026-09-18_UndetectedTime:0h 0m 0s
+
+=== 2026-09-19 ===
+MC-001_2026-09-19_UndetectedTime:0h 0m 0s
+MC-002_2026-09-19_UndetectedTime:0h 0m 0s
+MC-003_2026-09-19_UndetectedTime:0h 0m 0s
+MC-004_2026-09-19_UndetectedTime:0h 0m 0s
+MC-005_2026-09-19_UndetectedTime:0h 0m 0s
+MC-006_2026-09-19_UndetectedTime:0h 0m 0s
+
+=== 2026-09-20 ===
+MC-001_2026-09-20_UndetectedTime:0h 0m 0s
+MC-002_2026-09-20_UndetectedTime:0h 0m 0s
+MC-003_2026-09-20_UndetectedTime:0h 0m 0s
+MC-004_2026-09-20_UndetectedTime:0h 0m 0s
+MC-005_2026-09-20_UndetectedTime:0h 0m 0s
+MC-006_2026-09-20_UndetectedTime:0h 0m 0s
+
+=== 2026-09-21 ===
+MC-001_2026-09-21_UndetectedTime:0h 4m 38s
+MC-002_2026-09-21_UndetectedTime:0h 4m 34s
+MC-003_2026-09-21_UndetectedTime:0h 4m 31s
+MC-004_2026-09-21_UndetectedTime:1h 5m 34s
+MC-005_2026-09-21_UndetectedTime:1h 5m 46s
+MC-006_2026-09-21_UndetectedTime:1h 7m 32s
+
+=== 2026-09-22 ===
+MC-001_2026-09-22_UndetectedTime:0h 1m 14s
+MC-002_2026-09-22_UndetectedTime:0h 1m 8s
+MC-003_2026-09-22_UndetectedTime:0h 1m 8s
+MC-004_2026-09-22_UndetectedTime:0h 0m 49s
+MC-005_2026-09-22_UndetectedTime:0h 0m 49s
+MC-006_2026-09-22_UndetectedTime:0h 0m 53s
+
+=== 2026-09-23 ===
+MC-001_2026-09-23_UndetectedTime:0h 11m 40s
+MC-002_2026-09-23_UndetectedTime:0h 11m 45s
+MC-003_2026-09-23_UndetectedTime:0h 11m 39s
+MC-004_2026-09-23_UndetectedTime:0h 9m 50s
+MC-005_2026-09-23_UndetectedTime:0h 10m 10s
+MC-006_2026-09-23_UndetectedTime:0h 10m 14s
+
+=== 2026-09-24 ===
+MC-001_2026-09-24_UndetectedTime:0h 16m 7s
+MC-002_2026-09-24_UndetectedTime:0h 16m 21s
+MC-003_2026-09-24_UndetectedTime:0h 16m 21s
+MC-004_2026-09-24_UndetectedTime:0h 13m 23s
+MC-005_2026-09-24_UndetectedTime:0h 13m 3s
+MC-006_2026-09-24_UndetectedTime:0h 13m 3s
+
+=== 2026-09-25 ===
+MC-001_2026-09-25_UndetectedTime:0h 19m 21s
+MC-002_2026-09-25_UndetectedTime:0h 19m 53s
+MC-003_2026-09-25_UndetectedTime:0h 19m 50s
+MC-004_2026-09-25_UndetectedTime:0h 13m 50s
+MC-005_2026-09-25_UndetectedTime:0h 13m 48s
+MC-006_2026-09-25_UndetectedTime:0h 13m 44s
+
+=== 2026-09-26 ===
+MC-001_2026-09-26_UndetectedTime:0h 14m 38s
+MC-002_2026-09-26_UndetectedTime:0h 15m 20s
+MC-003_2026-09-26_UndetectedTime:0h 15m 49s
+MC-004_2026-09-26_UndetectedTime:0h 10m 16s
+MC-005_2026-09-26_UndetectedTime:0h 10m 16s
+MC-006_2026-09-26_UndetectedTime:0h 10m 1s
+
+=== 2026-09-27 ===
+MC-001_2026-09-27_UndetectedTime:5h 56m 31s
+MC-002_2026-09-27_UndetectedTime:5h 56m 56s
+MC-003_2026-09-27_UndetectedTime:5h 57m 10s
+MC-004_2026-09-27_UndetectedTime:0h 18m 23s
+MC-005_2026-09-27_UndetectedTime:0h 18m 25s
+MC-006_2026-09-27_UndetectedTime:0h 19m 56s
+
+=== 2026-09-28 ===
+MC-001_2026-09-28_UndetectedTime:11h 10m 8s
+MC-002_2026-09-28_UndetectedTime:11h 10m 5s
+MC-003_2026-09-28_UndetectedTime:11h 10m 3s
+MC-004_2026-09-28_UndetectedTime:3h 11m 12s
+MC-005_2026-09-28_UndetectedTime:3h 12m 14s
+MC-006_2026-09-28_UndetectedTime:3h 12m 29s
+
+=== 2026-09-29 ===
+MC-001_2026-09-29_UndetectedTime:0h 1m 38s
+MC-002_2026-09-29_UndetectedTime:0h 1m 26s
+MC-003_2026-09-29_UndetectedTime:0h 1m 48s
+MC-004_2026-09-29_UndetectedTime:0h 0m 47s
+MC-005_2026-09-29_UndetectedTime:0h 0m 47s
+MC-006_2026-09-29_UndetectedTime:0h 0m 47s
+
+=== 2026-09-30 ===
+MC-001_2026-09-30_UndetectedTime:4h 6m 28s
+MC-002_2026-09-30_UndetectedTime:4h 5m 52s
+MC-003_2026-09-30_UndetectedTime:4h 5m 56s
+MC-004_2026-09-30_UndetectedTime:1h 7m 12s
+MC-005_2026-09-30_UndetectedTime:1h 7m 13s
+MC-006_2026-09-30_UndetectedTime:1h 7m 30s
+
+=== 2026-10-01 ===
+MC-001_2026-10-01_UndetectedTime:0h 0m 58s
+MC-002_2026-10-01_UndetectedTime:0h 0m 52s
+MC-003_2026-10-01_UndetectedTime:0h 0m 59s
+MC-004_2026-10-01_UndetectedTime:0h 0m 35s
+MC-005_2026-10-01_UndetectedTime:0h 0m 32s
+MC-006_2026-10-01_UndetectedTime:0h 0m 36s
+
+=== 2026-10-02 ===
+MC-001_2026-10-02_UndetectedTime:5h 8m 33s
+MC-002_2026-10-02_UndetectedTime:5h 8m 26s
+MC-003_2026-10-02_UndetectedTime:5h 8m 31s
+MC-004_2026-10-02_UndetectedTime:5h 8m 9s
+MC-005_2026-10-02_UndetectedTime:5h 8m 4s
+MC-006_2026-10-02_UndetectedTime:5h 8m 18s
+
+=== 2026-10-03 ===
+MC-001_2026-10-03_UndetectedTime:9h 3m 42s
+MC-002_2026-10-03_UndetectedTime:9h 3m 33s
+MC-003_2026-10-03_UndetectedTime:9h 3m 33s
+MC-004_2026-10-03_UndetectedTime:16h 33m 49s
+MC-005_2026-10-03_UndetectedTime:16h 33m 39s
+MC-006_2026-10-03_UndetectedTime:16h 34m 0s
+
+=== 2026-10-04 ===
+MC-001_2026-10-04_UndetectedTime:5h 53m 26s
+MC-002_2026-10-04_UndetectedTime:5h 52m 36s
+MC-003_2026-10-04_UndetectedTime:5h 52m 3s
+MC-004_2026-10-04_UndetectedTime:0h 13m 49s
+MC-005_2026-10-04_UndetectedTime:0h 13m 39s
+MC-006_2026-10-04_UndetectedTime:0h 16m 9s
+
+=== 2026-10-05 ===
+MC-001_2026-10-05_UndetectedTime:5h 28m 46s
+MC-002_2026-10-05_UndetectedTime:5h 27m 41s
+MC-003_2026-10-05_UndetectedTime:5h 27m 37s
+MC-004_2026-10-05_UndetectedTime:0h 15m 18s
+MC-005_2026-10-05_UndetectedTime:0h 15m 8s
+MC-006_2026-10-05_UndetectedTime:0h 17m 10s
+
+=== 2026-10-06 ===
+MC-001_2026-10-06_UndetectedTime:0h 1m 37s
+MC-002_2026-10-06_UndetectedTime:0h 1m 27s
+MC-003_2026-10-06_UndetectedTime:0h 1m 36s
+MC-004_2026-10-06_UndetectedTime:0h 1m 13s
+MC-005_2026-10-06_UndetectedTime:0h 1m 9s
+MC-006_2026-10-06_UndetectedTime:0h 1m 11s
+
+=== 2026-10-07 ===
+MC-001_2026-10-07_UndetectedTime:0h 1m 36s
+MC-002_2026-10-07_UndetectedTime:0h 1m 28s
+MC-003_2026-10-07_UndetectedTime:0h 1m 37s
+MC-004_2026-10-07_UndetectedTime:0h 1m 12s
+MC-005_2026-10-07_UndetectedTime:0h 1m 16s
+MC-006_2026-10-07_UndetectedTime:0h 1m 34s
+
+=== 2026-11-04 ===
+MC-001_2026-11-04_UndetectedTime:0h 0m 20s
+MC-002_2026-11-04_UndetectedTime:0h 0m 23s
+MC-003_2026-11-04_UndetectedTime:0h 0m 20s
+MC-004_2026-11-04_UndetectedTime:0h 0m 20s
+MC-005_2026-11-04_UndetectedTime:0h 0m 20s
+MC-006_2026-11-04_UndetectedTime:0h 0m 16s
+
+=== 2026-11-06 ===
+MC-001_2026-11-06_UndetectedTime:0h 7m 53s
+MC-002_2026-11-06_UndetectedTime:0h 7m 53s
+MC-003_2026-11-06_UndetectedTime:0h 7m 40s
+MC-004_2026-11-06_UndetectedTime:0h 7m 40s
+MC-005_2026-11-06_UndetectedTime:0h 7m 54s
+MC-006_2026-11-06_UndetectedTime:0h 7m 54s
+
+=== 2026-11-30 ===
+MC-001_2026-11-30_UndetectedTime:0h 4m 12s
+MC-002_2026-11-30_UndetectedTime:0h 4m 12s
+MC-003_2026-11-30_UndetectedTime:0h 0m 10s
+MC-004_2026-11-30_UndetectedTime:0h 0m 10s
+MC-005_2026-11-30_UndetectedTime:0h 4m 12s
+MC-006_2026-11-30_UndetectedTime:0h 4m 12s
+
+=== 2026-12-01 ===
+MC-001_2026-12-01_UndetectedTime:0h 4m 11s
+MC-002_2026-12-01_UndetectedTime:0h 4m 11s
+MC-003_2026-12-01_UndetectedTime:0h 0m 10s
+MC-004_2026-12-01_UndetectedTime:0h 0m 10s
+MC-005_2026-12-01_UndetectedTime:0h 4m 11s
+MC-006_2026-12-01_UndetectedTime:0h 4m 11s
 
