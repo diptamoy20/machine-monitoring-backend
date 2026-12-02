@@ -13,6 +13,7 @@ import os
 import json
 import time
 import math
+from datetime import datetime
 import cv2
 import numpy as np
 from typing import Dict, List, Tuple, Optional
@@ -23,6 +24,7 @@ COUNTS_PATH = os.path.join(PROJECT_ROOT, "cut_counts.json")
 CUT_LOG_PATH = os.path.join(PROJECT_ROOT, "cut_log.txt")
 
 CUTTING_MACHINES = ["MC-002", "MC-003", "MC-004", "MC-005", "MC-006"]
+ACTIVE_TIMEOUT_SECONDS = 120.0
 
 # Blank default boundaries — user manually sets [[x1, y1], [x2, y2]] in cut_boundaries.json
 DEFAULT_BOUNDARIES = {
@@ -98,6 +100,8 @@ class CutBoundaryTracker:
 
         self.boundaries: Dict[str, dict] = {}
         self.counts: Dict[str, int] = {mc: 0 for mc in CUTTING_MACHINES}
+        self.last_updated: Dict[str, Optional[str]] = {mc: None for mc in CUTTING_MACHINES}
+        self.date_wise_cuts: Dict[str, Dict[str, dict]] = {mc: {} for mc in CUTTING_MACHINES}
         self.is_touching: Dict[str, bool] = {mc: False for mc in CUTTING_MACHINES}
         self.last_cut_time: Dict[str, float] = {mc: 0.0 for mc in CUTTING_MACHINES}
         self.consecutive_clear_frames: Dict[str, int] = {mc: 0 for mc in CUTTING_MACHINES}
@@ -141,10 +145,42 @@ class CutBoundaryTracker:
                         data = json.load(f)
                         for mc in CUTTING_MACHINES:
                             if mc in data:
-                                self.counts[mc] = int(data[mc])
+                                val = data[mc]
+                                if isinstance(val, dict):
+                                    self.counts[mc] = int(val.get("count", 0))
+                                    self.last_updated[mc] = val.get("last_updated")
+                                    dw = val.get("date_wise", {})
+                                    self.date_wise_cuts[mc] = dw if isinstance(dw, dict) else {}
+                                    if self.last_updated[mc] and self.last_cut_time.get(mc, 0.0) == 0.0:
+                                        try:
+                                            dt = datetime.strptime(self.last_updated[mc], "%d-%m-%y_%H-%M-%S")
+                                            self.last_cut_time[mc] = dt.timestamp()
+                                        except ValueError:
+                                            pass
+                                else:
+                                    self.counts[mc] = int(val)
+                                    self.last_updated[mc] = None
+                                    self.date_wise_cuts[mc] = {}
                     self._last_counts_mtime = mtime
             except Exception as e:
                 print(f"[CUT TRACKER] Error reading {self.counts_path}: {e}")
+
+    def _record_cut_timestamp(self, machine_id: str, cut_number: int):
+        """Record real-time date and timestamp for an individual cut event."""
+        now_dt = datetime.now()
+        date_key = now_dt.strftime("%d-%m-%y")
+        time_str = now_dt.strftime("%H:%M:%S")
+        timestamp_str = now_dt.strftime("%d-%m-%y_%H-%M-%S")
+
+        self.last_updated[machine_id] = timestamp_str
+        machine_dw = self.date_wise_cuts.setdefault(machine_id, {})
+        day_entry = machine_dw.setdefault(date_key, {"count": 0, "cuts": []})
+        day_entry["count"] = int(day_entry.get("count", 0)) + 1
+        day_entry.setdefault("cuts", []).append({
+            "cut_number": cut_number,
+            "time": time_str,
+            "timestamp": timestamp_str,
+        })
 
     def _append_log(self, machine_id: str, count: int, snapshot: str = ""):
         try:
@@ -158,8 +194,18 @@ class CutBoundaryTracker:
 
     def save_counts(self):
         try:
-            with open(self.counts_path, "w", encoding="utf-8") as f:
-                json.dump(self.counts, f, indent=2)
+            payload = {
+                mc: {
+                    "count": self.counts.get(mc, 0),
+                    "last_updated": self.last_updated.get(mc),
+                    "date_wise": self.date_wise_cuts.get(mc, {}),
+                }
+                for mc in CUTTING_MACHINES
+            }
+            tmp_path = f"{self.counts_path}.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2)
+            os.replace(tmp_path, self.counts_path)
             self._last_counts_mtime = os.path.getmtime(self.counts_path)
         except Exception as e:
             print(f"[CUT TRACKER] Error saving {self.counts_path}: {e}")
@@ -175,7 +221,20 @@ class CutBoundaryTracker:
     def reset_count(self, machine_id: str):
         if machine_id in self.counts:
             self.counts[machine_id] = 0
+            self.last_updated[machine_id] = None
+            self.date_wise_cuts[machine_id] = {}
+            self.last_cut_time[machine_id] = 0.0
             self.save_counts()
+
+    def is_running(self, machine_id: str, active_timeout: float = ACTIVE_TIMEOUT_SECONDS) -> bool:
+        """Return True while cuts are occurring within active_timeout seconds."""
+        self._load_counts()
+        last_t = self.last_cut_time.get(machine_id, 0.0)
+        return last_t > 0.0 and (time.time() - last_t) <= active_timeout
+
+    def get_status(self, machine_id: str, active_timeout: float = ACTIVE_TIMEOUT_SECONDS) -> str:
+        """Return 'running' if cuts are active within active_timeout, else 'stopped'."""
+        return "running" if self.is_running(machine_id, active_timeout) else "stopped"
 
     def update(self, machine_id: str, detection_boxes: List[List[float]],
                frame: Optional[np.ndarray] = None) -> bool:
@@ -208,6 +267,7 @@ class CutBoundaryTracker:
             if not self.is_touching[machine_id]:
                 if (now - self.last_cut_time[machine_id]) >= self.cooldown_seconds:
                     self.counts[machine_id] = self.counts.get(machine_id, 0) + 1
+                    self._record_cut_timestamp(machine_id, self.counts[machine_id])
                     self.last_cut_time[machine_id] = now
                     self.is_touching[machine_id] = True
                     new_cut_triggered = True

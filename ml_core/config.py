@@ -8,13 +8,13 @@ load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 MODEL_PATH = os.path.join(PROJECT_ROOT, "best (6).pt")
 ROI_CONFIG_PATH = os.path.join(PROJECT_ROOT, "roi_config.json")
 DETECTION_DIR = os.path.join(PROJECT_ROOT, "Detection_temp")
-_BACKEND_STATIC_DIR = os.path.join(PROJECT_ROOT, "backend_server", "app", "static")
+_BACKEND_STATIC_DIR = os.path.join(PROJECT_ROOT, "app", "static")
 FINAL_VIDEO_DIR = os.path.join(_BACKEND_STATIC_DIR, "videos")
 FINAL_IMAGE_DIR = os.path.join(_BACKEND_STATIC_DIR, "images")
 UTILIZATION_STATE_PATH = os.path.join(PROJECT_ROOT, "utilization_state.json")
 UTILIZATION_LOG_PATH = os.path.join(PROJECT_ROOT, "utilization_log.txt")
 
-API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
+API_BASE_URL = os.getenv("API_BASE_URL", "http://192.168.1.28:8000").rstrip("/")
 MACHINE_IDS = [f"MC-{i:03d}" for i in range(1, 7)]
 
 # Classification & Tracking Parameters

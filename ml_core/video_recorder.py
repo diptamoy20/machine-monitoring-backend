@@ -12,14 +12,14 @@ _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from backend_api_client.config import API_BASE_URL
-from backend_api_client.machine_api import dispatch_detection_clip, patch_machine_video_url
+from ml_core.api_client.config import API_BASE_URL
+from ml_core.api_client.machine_api import dispatch_detection_clip, patch_machine_video_url
 
 logger = logging.getLogger("video_recorder")
 
 # Root & Save Paths for the current workspace
 PROJECT_ROOT = _PROJECT_ROOT
-_STATIC_DIR = os.path.join(PROJECT_ROOT, "backend_server", "app", "static")
+_STATIC_DIR = os.path.join(PROJECT_ROOT, "app", "static")
 VIDEO_SAVE_DIR = os.path.join(_STATIC_DIR, "videos")
 IMAGE_SAVE_DIR = os.path.join(_STATIC_DIR, "images")
 os.makedirs(VIDEO_SAVE_DIR, exist_ok=True)

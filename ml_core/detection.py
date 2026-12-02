@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import math
+import threading
 from collections import deque
 from datetime import datetime, timedelta
 
@@ -24,6 +25,21 @@ import supervision as sv
 from ultralytics import YOLO
 from ml_core.rtsp_reader import RtspStreamReader
 from ml_core.video_recorder import CircularFrameBuffer, event_video_recorder, continuous_video_recorder
+from ml_core.cut_counter import cut_tracker
+from ml_core.api_client.machine_api import patch_machine_running_status
+from ml_core.api_client.utilization_api import sync_cut_counts_to_utilization
+
+CUT_SYNC_INTERVAL_SECONDS = 10.0
+_last_cut_sync_time = 0.0
+_last_sent_statuses: dict[str, str] = {}
+
+MACHINE_TO_MC_ID = {
+    "Machine_2": "MC-002",
+    "Machine_3": "MC-003",
+    "Machine_4": "MC-004",
+    "Machine_5": "MC-005",
+    "Machine_6": "MC-006",
+}
 
 # Configuration
 RTSP_URL_1 = os.getenv("RTSP_URL_23", "")
@@ -343,9 +359,14 @@ class MultiMachineYoloDetector:
         for m_name, m_info in self.machines.items():
             hist_1m = m_info["movement_history_1m"]
             max_displacement_1m_m = max(hist_1m) if hist_1m else 0.0
-            
-            # Machine is ACTIVE only if box moved >= min_displacement_meters (1.0m) during 1-minute window
-            new_status = "active_machine" if max_displacement_1m_m >= self.min_displacement_meters else "inactive_machine"
+
+            if m_name in MACHINE_TO_MC_ID:
+                mc_id = MACHINE_TO_MC_ID[m_name]
+                new_status = "active_machine" if cut_tracker.is_running(mc_id) else "inactive_machine"
+            else:
+                # Fallback for non-cutting machines
+                new_status = "active_machine" if max_displacement_1m_m >= self.min_displacement_meters else "inactive_machine"
+
             m_info["current_status"] = new_status
             m_info["last_checked"] = now_iso
 
@@ -696,6 +717,27 @@ class MultiMachineYoloDetector:
         detections = sv.Detections.from_ultralytics(results)
 
         self.process_detections(detections)
+
+        det_boxes = detections.xyxy.tolist() if (detections is not None and len(detections) > 0) else []
+        for m_name, m_info in self.machines.items():
+            mc_id = MACHINE_TO_MC_ID.get(m_name)
+            if mc_id:
+                cut_tracker.update(mc_id, det_boxes, frame=frame)
+                new_st = "active_machine" if cut_tracker.is_running(mc_id) else "inactive_machine"
+                m_info["current_status"] = new_st
+                if _last_sent_statuses.get(mc_id) != new_st:
+                    _last_sent_statuses[mc_id] = new_st
+                    threading.Thread(
+                        target=patch_machine_running_status,
+                        args=(mc_id, new_st),
+                        daemon=True,
+                    ).start()
+
+        global _last_cut_sync_time
+        now_sync = time.time()
+        if (now_sync - _last_cut_sync_time) >= CUT_SYNC_INTERVAL_SECONDS:
+            _last_cut_sync_time = now_sync
+            threading.Thread(target=sync_cut_counts_to_utilization, daemon=True).start()
 
         labels = []
         if detections is not None and len(detections) > 0:

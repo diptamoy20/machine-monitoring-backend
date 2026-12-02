@@ -1,73 +1,155 @@
 {
-  "last_updated": "2026-12-01T14:48:06",
+  "last_updated": "2026-12-02T15:50:03",
   "tracking_period": "24_hours",
   "check_interval_seconds": 60,
   "pixels_per_meter": 50.0,
   "min_displacement_meters": 1.0,
   "summary": {
-    "total_machines": 2,
-    "active_machines": 0,
-    "inactive_machines": 2
+    "total_machines": 4,
+    "active_machines": 1,
+    "inactive_machines": 3
   },
   "machines": {
-    "Machine_2": {
+    "Machine_6": {
       "current_status": "inactive_machine",
-      "last_checked": "2026-12-01T14:48:06",
-      "max_displacement_1m_meters": 0.07,
+      "last_checked": "2026-12-02T15:50:03",
+      "max_displacement_1m_meters": 0.06,
       "last_direction": "STATIONARY",
       "utilization_24h": {
-        "active_seconds": 1774.6,
-        "inactive_seconds": 739.2,
-        "active_formatted": "00h 29m 34s",
-        "inactive_formatted": "00h 12m 19s",
-        "utilization_percentage": 70.6,
+        "active_seconds": 240.2,
+        "inactive_seconds": 85012.2,
+        "active_formatted": "00h 04m 00s",
+        "inactive_formatted": "23h 36m 52s",
+        "utilization_percentage": 0.28,
         "active_event_count": 3,
         "inactive_event_count": 3
       },
       "recent_events": [
         {
-          "timestamp": "2026-12-01T14:06:13",
+          "timestamp": "2026-12-01T16:09:11",
           "status": "active_machine"
         },
         {
-          "timestamp": "2026-12-01T14:15:46",
+          "timestamp": "2026-12-01T16:10:11",
           "status": "inactive_machine"
         },
         {
-          "timestamp": "2026-12-01T14:23:04",
+          "timestamp": "2026-12-01T16:23:13",
           "status": "active_machine"
         },
         {
-          "timestamp": "2026-12-01T14:24:04",
+          "timestamp": "2026-12-01T16:24:13",
           "status": "inactive_machine"
         },
         {
-          "timestamp": "2026-12-01T14:25:04",
+          "timestamp": "2026-12-02T15:05:00",
           "status": "active_machine"
         },
         {
-          "timestamp": "2026-12-01T14:44:06",
+          "timestamp": "2026-12-02T15:07:00",
           "status": "inactive_machine"
         }
       ]
     },
-    "Machine_3": {
+    "Machine_5": {
       "current_status": "inactive_machine",
-      "last_checked": "2026-12-01T14:48:06",
-      "max_displacement_1m_meters": 0.07,
+      "last_checked": "2026-12-02T15:50:03",
+      "max_displacement_1m_meters": 0.05,
       "last_direction": "STATIONARY",
       "utilization_24h": {
+        "active_seconds": 80926.2,
+        "inactive_seconds": 4146.2,
+        "active_formatted": "22h 28m 46s",
+        "inactive_formatted": "01h 09m 06s",
+        "utilization_percentage": 95.13,
+        "active_event_count": 2,
+        "inactive_event_count": 3
+      },
+      "recent_events": [
+        {
+          "timestamp": "2026-12-01T16:12:11",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-01T16:27:13",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-01T16:51:15",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-01T16:52:15",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-02T14:56:59",
+          "status": "inactive_machine"
+        }
+      ]
+    },
+    "Machine_4": {
+      "current_status": "active_machine",
+      "last_checked": "2026-12-02T15:50:03",
+      "max_displacement_1m_meters": 1.73,
+      "last_direction": "UP-LEFT <-",
+      "utilization_24h": {
+        "active_seconds": 1922.3,
+        "inactive_seconds": 1261.9,
+        "active_formatted": "00h 32m 02s",
+        "inactive_formatted": "00h 21m 01s",
+        "utilization_percentage": 60.37,
+        "active_event_count": 4,
+        "inactive_event_count": 3
+      },
+      "recent_events": [
+        {
+          "timestamp": "2026-12-02T14:56:59",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-02T14:58:59",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-02T15:05:00",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-02T15:17:00",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-02T15:21:01",
+          "status": "active_machine"
+        },
+        {
+          "timestamp": "2026-12-02T15:37:02",
+          "status": "inactive_machine"
+        },
+        {
+          "timestamp": "2026-12-02T15:48:03",
+          "status": "active_machine"
+        }
+      ]
+    },
+    "Machine_7": {
+      "current_status": "inactive_machine",
+      "last_checked": "2026-12-02T15:50:03",
+      "max_displacement_1m_meters": 0.0,
+      "last_direction": "NO OBJECT",
+      "utilization_24h": {
         "active_seconds": 0.0,
-        "inactive_seconds": 2513.8,
+        "inactive_seconds": 0.0,
         "active_formatted": "00h 00m 00s",
-        "inactive_formatted": "00h 41m 53s",
+        "inactive_formatted": "00h 00m 00s",
         "utilization_percentage": 0.0,
         "active_event_count": 0,
         "inactive_event_count": 1
       },
       "recent_events": [
         {
-          "timestamp": "2026-12-01T14:06:13",
+          "timestamp": "2026-12-02T15:50:03",
           "status": "inactive_machine"
         }
       ]

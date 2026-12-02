@@ -39,9 +39,9 @@ from ml_core.recorder import ClipRecorder
 from ml_core.utilization_tracker import UtilizationTracker
 from ml_core.select_roi_rtsp import channel_key_from_url, cam_ip_from_url
 from ml_core.rtsp_reader import RtspStreamReader
-from backend_api_client.offline_session_tracker import OfflineSessionTracker
-from backend_api_client.ws_client import LiveWebSocketClient
-from backend_api_client.machine_api import patch_machine_camera_status
+from ml_core.api_client.offline_session_tracker import OfflineSessionTracker
+from ml_core.api_client.ws_client import LiveWebSocketClient
+from ml_core.api_client.machine_api import patch_machine_camera_status
 
 try:
     from ml_core.cut_counter import cut_tracker
@@ -353,16 +353,17 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
                     if dir_str not in ("NO OBJECT", "STATIONARY"):
                         extra_text = f"{extra_text} {dir_str}"
 
+                if cut_tracker and machine_id in ("MC-002", "MC-003", "MC-004", "MC-005", "MC-006"):
+                    cut_tracker.update(machine_id, detection_boxes, frame=raw_frame)
+                    raw_label = cut_tracker.get_status(machine_id)
+                    extra_text = f"Cuts:{cut_tracker.get_count(machine_id)} {extra_text}".strip()
+
                 # Majority-vote smoothing
                 smoothed_label = smoother.smooth(channel_key, machine_id, raw_label)
                 final_label = smoothed_label
 
                 # Draw ROI overlay on annotated frame (using detection.py style overlays)
                 draw_roi_annotation(annotated_frame, roi, final_label, confidence, extra_text, tracker=tracker)
-
-                # Cut Boundary Tracking (MC-002..MC-006)
-                if cut_tracker and machine_id in ("MC-002", "MC-003", "MC-004", "MC-005", "MC-006"):
-                    cut_tracker.update(machine_id, detection_boxes)
 
             if cut_tracker:
                 cut_tracker.draw_overlay(annotated_frame, channel_key)

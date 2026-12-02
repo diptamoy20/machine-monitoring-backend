@@ -72,7 +72,7 @@ def get_camera_frame(channel: int):
             return img
 
     for static_img in (
-        os.path.join(PROJECT_ROOT, "backend_server", "app", "static", "images", f"live_channel_{channel}.jpg"),
+        os.path.join(PROJECT_ROOT, "app", "static", "images", f"live_channel_{channel}.jpg"),
         os.path.join(PROJECT_ROOT, "app", "static", "images", f"live_channel_{channel}.jpg"),
     ):
         if os.path.exists(static_img):

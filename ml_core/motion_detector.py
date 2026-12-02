@@ -68,13 +68,13 @@ except ImportError:
     )
 
 try:
-    from backend_api_client.status_client import backend_client
+    from ml_core.api_client.status_client import backend_client
 except ImportError:
     import sys as _sys
     _proj_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if _proj_root not in _sys.path:
         _sys.path.insert(0, _proj_root)
-    from backend_api_client.status_client import backend_client
+    from ml_core.api_client.status_client import backend_client
 
 try:
     from ml_core.camera_config import (

@@ -19,7 +19,7 @@ _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from backend_api_client.machine_api import notify_machine_snapshot, dispatch_detection_clip
+from ml_core.api_client.machine_api import notify_machine_snapshot, dispatch_detection_clip
 
 RECAPTURE_INTERVAL_SECONDS = 600  # 10 minutes
 
