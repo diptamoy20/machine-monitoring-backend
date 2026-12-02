@@ -55,6 +55,7 @@ class MachineUtilization(Base):
     undetected_time = Column(Float, nullable=False, default=0.0)
     offline_time = Column(Float, nullable=False, default=0.0)
     total_time = Column(Float, nullable=False, default=0.0)
+    product_count = Column(Integer, nullable=False, default=0)
 
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc), onupdate=lambda: datetime.datetime.now(datetime.timezone.utc))
 

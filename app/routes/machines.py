@@ -32,13 +32,18 @@ def get_machines(db: Session = Depends(get_db)):
     machines = machine_service.get_all_machines(db)
     today = date_type.today()
 
-    # Build a map of mc_id -> today's undetected_time
+    # Build maps of mc_id -> today's undetected_time and product_count
     today_util = (
-        db.query(MachineUtilization.mc_id, MachineUtilization.undetected_time)
+        db.query(
+            MachineUtilization.mc_id,
+            MachineUtilization.undetected_time,
+            MachineUtilization.product_count,
+        )
         .filter(MachineUtilization.date == today)
         .all()
     )
     undetected_map = {row.mc_id: row.undetected_time for row in today_util}
+    product_count_map = {row.mc_id: (row.product_count or 0) for row in today_util}
 
     result = []
     for m in machines:
@@ -54,6 +59,7 @@ def get_machines(db: Session = Depends(get_db)):
             "created_at":     m.created_at,
             "updated_at":     m.updated_at,
             "undetected_time": undetected_map.get(m.mc_id, 0.0),
+            "product_count":   product_count_map.get(m.mc_id, 0),
         }
         result.append(machine_dict)
 
@@ -111,6 +117,7 @@ def get_utilization_state(
             "total_available_time_formatted": row.total_available_time_formatted,
             "utilization_percent":            row.utilization_percent,
             "undetected_time":                row.undetected_time,
+            "product_count":                  row.product_count or 0,
             "image_url":                      image_map.get(row.mc_id),
         })
 
@@ -169,6 +176,7 @@ def download_utilization_excel(
         "Runtime (HH:MM:SS)",
         "Downtime (HH:MM:SS)",
         "Utilization (%)",
+        "Product Count",
     ]
     num_cols = len(headers)
 
@@ -211,16 +219,16 @@ def download_utilization_excel(
     else:
         machines_str = "Scope: All Monitored Production Machines"
 
-    # Header text info (Columns B to F)
-    ws.merge_cells("B2:F2")
+    # Header text info (Columns B to G)
+    ws.merge_cells("B2:G2")
     ws.cell(row=2, column=2, value="MACHINES UTILISATION REPORT").font = Font(name="Calibri", size=15, bold=True, color="1F3864")
     ws.cell(row=2, column=2).alignment = Alignment(horizontal="center", vertical="center")
 
-    ws.merge_cells("B3:F3")
+    ws.merge_cells("B3:G3")
     ws.cell(row=3, column=2, value=f"Reporting Period: {date_str}").font = Font(name="Calibri", size=10, bold=True, color="2C3E50")
     ws.cell(row=3, column=2).alignment = Alignment(horizontal="center", vertical="center")
 
-    ws.merge_cells("B4:F4")
+    ws.merge_cells("B4:G4")
     ws.cell(row=4, column=2, value=machines_str).font = Font(name="Calibri", size=9.5, italic=True, color="4A5568")
     ws.cell(row=4, column=2).alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
@@ -340,6 +348,7 @@ def download_utilization_excel(
             (_seconds_to_hhmmss(row.runtime or 0), Font(name="Calibri", size=10, bold=True, color="15803D"), base_fill),
             (_seconds_to_hhmmss(row.downtime or 0), Font(name="Calibri", size=10, bold=True, color="B91C1C"), base_fill),
             (util_val, util_font, util_fill),
+            (row.product_count or 0, Font(name="Calibri", size=10, bold=True, color="0F172A"), base_fill),
         ]
 
         for col_idx, (val, fnt, fll) in enumerate(values_and_styles, start=1):
@@ -406,6 +415,7 @@ def download_utilization_excel(
         4: 24,  # Runtime
         5: 24,  # Downtime
         6: 18,  # Utilization (%)
+        7: 16,  # Product Count
     }
     for col_idx, width in col_widths.items():
         col_letter = get_column_letter(col_idx)

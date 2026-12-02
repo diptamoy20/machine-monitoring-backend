@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Dict, Optional
 from datetime import datetime
 
@@ -13,6 +13,7 @@ class MachineUtilizationItem(BaseModel):
     undetected_time: float
     offline_time: float = 0.0
     total_time: float = 0.0
+    product_count: Optional[int] = None
 
 
 class UtilizationSyncRequest(BaseModel):
@@ -30,8 +31,14 @@ class MachineUtilizationDBResponse(BaseModel):
     undetected_time: float
     offline_time: float = 0.0
     total_time: float = 0.0
+    product_count: int = 0
     updated_at: datetime
     image_url: Optional[str] = None
+
+    @field_validator("product_count", mode="before")
+    @classmethod
+    def _coerce_none_product_count(cls, v):
+        return 0 if v is None else v
 
     model_config = ConfigDict(from_attributes=True)
 

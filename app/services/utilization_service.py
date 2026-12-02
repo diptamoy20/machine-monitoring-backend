@@ -21,7 +21,7 @@ def sync_utilization(db: Session, payload: UtilizationSyncRequest):
             MachineUtilization.date == current_date
         ).first()
         if row is None:
-            row = MachineUtilization(mc_id=mc_id, date=current_date)
+            row = MachineUtilization(mc_id=mc_id, date=current_date, product_count=0)
             db.add(row)
 
         row.runtime = item.runtime
@@ -33,6 +33,10 @@ def sync_utilization(db: Session, payload: UtilizationSyncRequest):
         row.undetected_time = item.undetected_time
         row.offline_time = getattr(item, "offline_time", 0.0)
         row.total_time = getattr(item, "total_time", 0.0)
+        if item.product_count is not None:
+            row.product_count = item.product_count
+        elif row.product_count is None:
+            row.product_count = 0
         updated.append(row)
 
     db.commit()

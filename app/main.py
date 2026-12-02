@@ -20,6 +20,7 @@ try:
         conn.execute(text("ALTER TABLE machine_status ADD COLUMN IF NOT EXISTS camera_status VARCHAR DEFAULT 'offline';"))
         conn.execute(text("ALTER TABLE machine_utilization ADD COLUMN IF NOT EXISTS offline_time FLOAT DEFAULT 0.0;"))
         conn.execute(text("ALTER TABLE machine_utilization ADD COLUMN IF NOT EXISTS total_time FLOAT DEFAULT 0.0;"))
+        conn.execute(text("ALTER TABLE machine_utilization ADD COLUMN IF NOT EXISTS product_count INTEGER DEFAULT 0;"))
     logger.info("Tables created or verified successfully.")
 except Exception as e:
     logger.error("Failed to create tables. Database might be unreachable.")
