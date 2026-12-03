@@ -48,17 +48,39 @@ def sync_utilization(db: Session, payload: UtilizationSyncRequest):
 
 
 def get_all_utilization(db: Session):
+    """
+    Returns exactly ONE row per machine - the most recent date on record -
+    not the full history. MachineUtilization stores one row per machine
+    PER DAY, so an unfiltered query returns every historical day for
+    every machine, which is wrong for a "current status" endpoint.
+    """
+    from sqlalchemy import func
+
+    latest_dates = (
+        db.query(
+            MachineUtilization.mc_id,
+            func.max(MachineUtilization.date).label("max_date")
+        )
+        .group_by(MachineUtilization.mc_id)
+        .subquery()
+    )
+
     results = (
         db.query(MachineUtilization, MachineStatus.image_url)
+        .join(
+            latest_dates,
+            (MachineUtilization.mc_id == latest_dates.c.mc_id)
+            & (MachineUtilization.date == latest_dates.c.max_date),
+        )
         .outerjoin(MachineStatus, MachineUtilization.mc_id == MachineStatus.mc_id)
         .all()
     )
-    
+
     response = []
     for util, img_url in results:
         util.image_url = img_url
         response.append(util)
-        
+
     return response
 
 

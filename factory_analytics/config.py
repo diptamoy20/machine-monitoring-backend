@@ -3,7 +3,7 @@ import json
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-MODEL_PATH = os.path.join(PROJECT_ROOT, "best (5).pt")
+MODEL_PATH = os.path.join(PROJECT_ROOT, "best (6).pt")
 ROI_CONFIG_PATH = os.path.join(PROJECT_ROOT, "roi_config.json")
 DETECTION_DIR = os.path.join(PROJECT_ROOT, "Detection_temp")
 FINAL_VIDEO_DIR = os.path.join(PROJECT_ROOT, "app", "static", "videos")
@@ -28,10 +28,10 @@ MC001_DIFF_THRESHOLD = 25
 # MC-002 .. MC-006 YOLO Detection & Displacement Parameters (aligned with detection.py)
 YOLO_CONF_THRESHOLD = 0.35
 YOLO_IOU_THRESHOLD = 0.35
-PIXELS_PER_METER = 50.0
-MIN_DISPLACEMENT_METERS = 1.0
+PIXELS_PER_METER = 30.0
+MIN_DISPLACEMENT_METERS = 0.5
 DISPLACEMENT_WINDOW_FRAMES = 15
-MOVEMENT_WINDOW_1M_FRAMES = 300
+MOVEMENT_WINDOW_1M_FRAMES = 200
 
 # Active RTSP Streams (Channels 22 and 25 stopped; only 23 and 24 active)
 RTSP_URLS = [

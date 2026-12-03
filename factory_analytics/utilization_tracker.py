@@ -2,6 +2,7 @@ import os
 import json
 import requests
 from datetime import datetime
+from cut_counter import get_today_cut_counts
 
 STATE_FILE_DEFAULT = "utilization_state.json"
 LOG_FILE_DEFAULT = "utilization_log.txt"
@@ -141,11 +142,13 @@ class UtilizationTracker:
 
     def _build_full_state_dict(self):
         result = {}
+        today_str = self._today_str()
+        today_cuts = get_today_cut_counts()
         for date_str, machines in self.daily_totals.items():
             result[date_str] = {}
             for machine_id in machines:
                 runtime, downtime, offline, undetected, total_available, utilization = self.get_summary(date_str, machine_id)
-                result[date_str][machine_id] = {
+                entry = {
                     "runtime": round(runtime, 2),
                     "downtime": round(downtime, 2),
                     "offline": round(offline, 2),
@@ -157,6 +160,9 @@ class UtilizationTracker:
                     "total_time": round(total_available, 2),
                     "utilization_percent": round(utilization, 2),
                 }
+                if date_str == today_str and machine_id in today_cuts:
+                    entry["product_count"] = today_cuts[machine_id]
+                result[date_str][machine_id] = entry
         return result
 
     def _save_state(self):

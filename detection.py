@@ -22,8 +22,8 @@ RTSP_URL_1 = r"rtsp://admin:admin@123@103.57.247.234:554/cam/realmonitor?channel
 RTSP_URL_2 = r"rtsp://admin:admin@123@103.57.247.234:554/cam/realmonitor?channel=24&subtype=1"
 
 # Resolve model path (check hardcoded path, fall back to local directory)
-LOCAL_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "best (5).pt")
-DEFAULT_MODEL_PATH = r"D:\RTSP-READER\RTSP-READER\best (2)\best (5).pt"
+LOCAL_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "best (6).pt")
+DEFAULT_MODEL_PATH = r"D:\RTSP-READER\RTSP-READER\best (2)\best (6).pt"
 MODEL_PATH = DEFAULT_MODEL_PATH if os.path.exists(DEFAULT_MODEL_PATH) else LOCAL_MODEL_PATH
 
 POLYGON_CONFIG_FILE = "polygon_config.json"

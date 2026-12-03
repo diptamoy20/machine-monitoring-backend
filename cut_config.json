@@ -1,0 +1,13 @@
+{
+  "image_size": [1280, 720],
+  "roi_sources": {
+    "channel_23": "polygon_config_cam1.json",
+    "channel_24": "polygon_config_cam2.json"
+  },
+  "cut_boundaries_file": "cut_boundaries.json",
+  "cut_counts_file": "cut_counts.json",
+  "cut_log_file": "cut_log.txt",
+  "cooldown_seconds": 1.5,
+  "clear_frame_threshold": 8,
+  "save_snapshots": false
+}

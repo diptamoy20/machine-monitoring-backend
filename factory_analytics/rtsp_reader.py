@@ -76,6 +76,14 @@ class RtspStreamReader:
             try:
                 if self.cap is None or not self.cap.isOpened():
                     if not self._connect_smartly():
+                        # Keep the caller's status heartbeat fresh even while
+                        # repeatedly failing to connect - without this, only
+                        # the FIRST failure ever notifies on_disconnect(), and
+                        # every subsequent retry is silent, freezing
+                        # camera_log.json's last_checked forever during a
+                        # long outage even though retries are still happening.
+                        if self.on_disconnect:
+                            self.on_disconnect()
                         delay = self._get_backoff_delay()
                         logger.info(f"Connection failed. Retrying in {delay}s...")
                         time.sleep(delay)

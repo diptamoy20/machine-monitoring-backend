@@ -33,6 +33,7 @@ from offline_session_tracker import OfflineSessionTracker
 from select_roi_rtsp import channel_key_from_url, cam_ip_from_url
 from rtsp_reader import RtspStreamReader
 from ws_client import LiveWebSocketClient
+from cut_counter import cut_tracker, get_today_cut_counts
 
 OBSERVATION_STALE_SECONDS = 3.0
 RESOLVER_TICK_SECONDS = 1.0
@@ -340,6 +341,13 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
                     )
                     dir_str = tracker.last_direction
                     extra_text = f"{disp_m:.2f}m {dir_str}"
+                    if machine_id in ("MC-002", "MC-003", "MC-004", "MC-005", "MC-006"):
+                        if hasattr(tracker, "last_box"):
+                            cut_boxes = [tracker.last_box] if tracker.last_box is not None else []
+                        else:
+                            cut_boxes = detection_boxes
+                        cut_tracker.update(machine_id, cut_boxes, frame=raw_frame)
+                        extra_text = f"Cuts:{cut_tracker.get_count(machine_id)} {extra_text}".strip()
 
                 # Majority-vote smoothing
                 smoothed_label = smoother.smooth(channel_key, machine_id, raw_label)
@@ -347,6 +355,7 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
 
                 # Draw ROI overlay on annotated frame (using detection.py style overlays)
                 draw_roi_annotation(annotated_frame, roi, final_label, confidence, extra_text, tracker=tracker)
+                cut_tracker.draw_overlay(annotated_frame, channel_key)
 
                 # Share observation with resolver
                 try:
@@ -363,6 +372,12 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
         print(f"[{channel_key}] Interrupted.")
     except WorkerStalledError:
         print(f"[{channel_key}] Exiting due to detected stall; supervisor will respawn.")
+        # Force a non-zero exit so _supervise_workers() respawns this worker via
+        # its dead-process path, instead of mistaking a self-detected stall for
+        # an intentional clean stop (exit code 0 means "don't respawn" there -
+        # see the 2026-10-03 channel_23 incident this fixes). `finally:` below
+        # still runs before the process actually exits.
+        raise SystemExit(1)
     finally:
         print(f"[{channel_key}] Cleaning up...")
         set_camera_status(shared_camera_status, channel_key, cam_ip, "offline")
@@ -661,6 +676,7 @@ def main():
 
             # Transmit real-time telemetry snapshot over WebSocket
             today_str = tracker._today_str()
+            today_cuts = get_today_cut_counts()
             live_machines = {}
             for m_id in machine_ids:
                 r_run, r_down, r_off, r_undet, r_avail, r_util = tracker.get_summary(today_str, m_id)
@@ -670,6 +686,7 @@ def main():
                     "downtime": round(r_down, 2),
                     "total_available_time": round(r_avail, 2),
                     "utilization_percent": round(r_util, 2),
+                    "product_count": today_cuts.get(m_id, 0),
                 }
 
             ws_payload = {
