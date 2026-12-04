@@ -319,8 +319,6 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
                     detection_boxes = results.boxes.xyxy.cpu().numpy()
                     detection_confs = results.boxes.conf.cpu().numpy()
 
-            annotated_frame = raw_frame.copy()
-
             # 2. Evaluate Each Machine ROI
             for roi in rois:
                 machine_id = roi["machine_id"]
@@ -353,9 +351,10 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
                 smoothed_label = smoother.smooth(channel_key, machine_id, raw_label)
                 final_label = smoothed_label
 
-                # Draw ROI overlay on annotated frame (using detection.py style overlays)
-                draw_roi_annotation(annotated_frame, roi, final_label, confidence, extra_text, tracker=tracker)
-                cut_tracker.draw_overlay(annotated_frame, channel_key)
+                # Draw ONLY this machine's ROI overlay and cut line on its own clean frame
+                machine_frame = raw_frame.copy()
+                draw_roi_annotation(machine_frame, roi, final_label, confidence, extra_text, tracker=tracker)
+                cut_tracker.draw_overlay(machine_frame, channel_key, machine_id=machine_id)
 
                 # Share observation with resolver
                 try:
@@ -365,8 +364,8 @@ def camera_pipeline(url, stop_event, shared_observations, shared_camera_status):
 
                 # Trigger ClipRecorder on state changes
                 should_trigger = final_label in ("running", "stopped")
-                recorders[machine_id].maybe_start(annotated_frame, fps, should_trigger, final_label)
-                recorders[machine_id].write_if_recording(annotated_frame)
+                recorders[machine_id].maybe_start(machine_frame, fps, should_trigger, final_label)
+                recorders[machine_id].write_if_recording(machine_frame)
 
     except KeyboardInterrupt:
         print(f"[{channel_key}] Interrupted.")

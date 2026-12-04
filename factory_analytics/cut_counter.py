@@ -391,7 +391,7 @@ class CutBoundaryTracker:
 
         return new_cut_triggered
 
-    def draw_overlay(self, frame: np.ndarray, channel: int) -> np.ndarray:
+    def draw_overlay(self, frame: np.ndarray, channel: int, machine_id: Optional[str] = None) -> np.ndarray:
         """Draws active boundary lines, endpoints, and cut counter badges on the camera feed."""
         self._load_config()
         now = time.time()
@@ -399,6 +399,8 @@ class CutBoundaryTracker:
 
         for mc_id, cfg in self.boundaries.items():
             if mc_id not in CUTTING_MACHINES:
+                continue
+            if machine_id is not None and mc_id != machine_id:
                 continue
             cfg_ch = cfg.get("channel", 23)
             cfg_ch_num = int(str(cfg_ch).replace("channel_", "")) if "channel_" in str(cfg_ch) else int(cfg_ch)
