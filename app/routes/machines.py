@@ -140,6 +140,12 @@ def download_utilization_excel(
         None,
         description="Comma-separated machine IDs, e.g. 'MC-001,MC-002'. Pass 'All' or omit to download all machines."
     ),
+    hide_product_count: int = Query(
+        0,
+        ge=0,
+        le=1,
+        description="0 = include Product Count column in Excel (default), 1 = omit Product Count column."
+    ),
     db: Session = Depends(get_db)
 ):
     """
@@ -169,6 +175,8 @@ def download_utilization_excel(
     ws.title = "KPI Utilization"
     ws.views.sheetView[0].showGridLines = True
 
+    show_product_count = (hide_product_count != 1)
+
     headers = [
         "Date",
         "Machine ID",
@@ -176,8 +184,9 @@ def download_utilization_excel(
         "Runtime (HH:MM:SS)",
         "Downtime (HH:MM:SS)",
         "Utilization (%)",
-        "Product Count",
     ]
+    if show_product_count:
+        headers.append("Product Count")
     num_cols = len(headers)
 
     # 1. Top accent line
@@ -348,8 +357,11 @@ def download_utilization_excel(
             (_seconds_to_hhmmss(row.runtime or 0), Font(name="Calibri", size=10, bold=True, color="15803D"), base_fill),
             (_seconds_to_hhmmss(row.downtime or 0), Font(name="Calibri", size=10, bold=True, color="B91C1C"), base_fill),
             (util_val, util_font, util_fill),
-            (row.product_count or 0, Font(name="Calibri", size=10, bold=True, color="0F172A"), base_fill),
         ]
+        if show_product_count:
+            values_and_styles.append(
+                (row.product_count or 0, Font(name="Calibri", size=10, bold=True, color="0F172A"), base_fill)
+            )
 
         for col_idx, (val, fnt, fll) in enumerate(values_and_styles, start=1):
             cell = ws.cell(row=row_idx, column=col_idx, value=val)
@@ -415,8 +427,9 @@ def download_utilization_excel(
         4: 24,  # Runtime
         5: 24,  # Downtime
         6: 18,  # Utilization (%)
-        7: 16,  # Product Count
     }
+    if show_product_count:
+        col_widths[7] = 16  # Product Count
     for col_idx, width in col_widths.items():
         col_letter = get_column_letter(col_idx)
         ws.column_dimensions[col_letter].width = width
